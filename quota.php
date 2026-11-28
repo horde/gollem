@@ -25,9 +25,20 @@ $template = $injector->createInstance('Horde_View');
 if ($isPopup) {
     $template->closebutton = _("Close");
     $page_output->topbar = $page_output->sidebar = false;
+    // Bind after the button exists. The onload flag on addInlineScript()
+    // wraps the snippet in Prototype's document.observe("dom:loaded"), so
+    // the wait lives in this script instead.
     $page_output->addInlineScript([
-        'document.getElementById("closebutton").addEventListener("click", function() { window.close(); })',
-    ], true);
+        '(function() {'
+            . ' var bind = function() {'
+            . '  var el = document.getElementById("closebutton");'
+            . '  if (el) { el.addEventListener("click", function() { window.close(); }); }'
+            . ' };'
+            . ' if (document.readyState === "loading") {'
+            . '  document.addEventListener("DOMContentLoaded", bind);'
+            . ' } else { bind(); }'
+            . ' })()',
+    ]);
 }
 
 /* Get the quota information. */
