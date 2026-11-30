@@ -37,6 +37,8 @@ license:
 autoload:
   classmap:
     - lib/
+  psr-4:
+    Horde\Gollem\: src/
 dependencies:
   required:
     php: ^8
